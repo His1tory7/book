@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>伯乐艺术 · 琴房排课</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f8f4f0;
+            padding: 8px 6px 20px;
+            min-height: 100vh;
+            color: #3a2c22;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .app {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        .org-name {
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: #a5836c;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+        .header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 2px;
+            padding: 0 4px;
+        }
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 650;
+            color: #5d3f2b;
+            letter-spacing: -0.3px;
+        }
+        .badge {
+            background: #d4b9a7;
+            color: #2d1e14;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        .subtitle {
+            font-size: 0.7rem;
+            color: #7b5e4a;
+            margin-bottom: 10px;
+            padding-left: 8px;
+            border-left: 3px solid #b28b6f;
+        }
+        .card {
+            background: #fffcf9;
+            border-radius: 22px;
+            padding: 14px 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(100, 70, 50, 0.06);
+            border: 1px solid #f0e3da;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .card-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #4f3628;
+        }
+        .week-row {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+        .day-btn {
+            background: #ede3db;
+            border: none;
+            padding: 10px 0;
+            border-radius: 30px;
+            font-weight: 500;
+            color: #4a3426;
+            flex: 1;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.1s;
+            border: 1px solid transparent;
+            touch-action: manipulation;
+        }
+        .day-btn.active {
+            background: #b28b6f;
+            color: white;
+            border-color: #9c755b;
+        }
+        .mode-row {
+            display: flex;
+            gap: 10px;
+            margin: 8px 0 4px;
+        }
+        .mode-btn {
+            background: #ede3db;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #4a3426;
+            cursor: pointer;
+            flex: 1;
+            touch-action: manipulation;
+        }
+        .mode-btn.active-mode {
+            background: #b28b6f;
+            color: white;
+        }
+        .info-tip {
+            font-size: 0.75rem;
+            color: #8e735f;
+            margin: 6px 0 2px;
+            display: flex;
+            gap: 10px;
+        }
+        /* 预览区 */
+        .preview-section {
+            background: #fdf9f6;
+            border-radius: 20px;
+            border: 1px solid #e7d9cf;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 12px 6px;
+        }
+        .preview-title {
+            font-weight: 650;
+            font-size: 0.95rem;
+            color: #4f3628;
+        }
+        .preview-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .icon-btn {
+            background: #e0d2c6;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #3e2c20;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .export-btn {
+            background: #b28b6f;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .entry-list {
+            max-height: 150px;
+            overflow-y: auto;
+            margin: 6px 8px 8px;
+            background: #fefbf9;
+            border-radius: 16px;
+            padding: 4px 4px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .entry-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 6px;
+            border-bottom: 1px solid #f0e3d9;
+            font-size: 0.9rem;
+        }
+        .entry-time {
+            min-width: 60px;
+            font-weight: 650;
+            color: #5d3f2b;
+        }
+        .entry-detail {
+            flex: 1;
+            color: #3f2e22;
+        }
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #bc7a66;
+            font-size: 1.2rem;
+            padding: 6px 8px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .schedule-grid {
+            padding: 8px 12px 12px;
+            font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            max-height: 220px;
+            overflow-y: auto;
+            background: #fffbf7;
+            border-top: 1px dashed #dccfc5;
+            -webkit-overflow-scrolling: touch;
+            outline: none;
+        }
+        .schedule-grid[contenteditable="true"] {
+            background: #fff9f2;
+            border: 1px dashed #b28b6f;
+            border-radius: 12px;
+            margin: 8px;
+            padding: 8px;
+        }
+        .edit-hint {
+            font-size: 0.65rem;
+            color: #a5836c;
+            margin: 2px 12px 4px;
+        }
+        .form-group {
+            margin-top: 6px;
+        }
+        .input-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .input-wrapper {
+            position: relative;
+            flex: 1;
+        }
+        .input-wrapper input {
+            width: 100%;
+            padding: 12px 40px 12px 12px;
+            border: 1.5px solid #e2d2c6;
+            border-radius: 20px;
+            font-size: 1rem;
+            background: white;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        .input-wrapper .clear-input {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #a5836c;
+            font-size: 1.4rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 4px;
+            touch-action: manipulation;
+        }
+        .input-row select {
+            padding: 12px 12px;
+            border: 1.5px solid #e2d2c6;
+            border-radius: 20px;
+            font-size: 1rem;
+            background: white;
+            flex: 1;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"><path fill="%23856b5a" d="M7 10l5 5 5-5z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+        }
+        .type-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .type-group label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f3ebe5;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .btn {
+            background: #b28b6f;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 14px 16px;
+            border-radius: 40px;
+            font-size: 1rem;
+            flex: 1;
+            cursor: pointer;
+            border: 1px solid #9c755b;
+            touch-action: manipulation;
+        }
+        .btn-outline {
+            background: #efe4db;
+            color: #4f3628;
+            border-color: #cfbcae;
+        }
+        .message {
+            min-height: 26px;
+            font-size: 0.8rem;
+            color: #b16244;
+            margin-top: 8px;
+        }
+        .footer-note {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #9b887b;
+            margin-top: 8px;
+        }
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #3e2c20;
+            color: #f0e3d9;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            z-index: 999;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+        }
+        #toast.show {
+            opacity: 1;
+        }
+        /* 说明弹窗 */
+        .guide-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.2s;
+            padding: 16px;
+        }
+        .guide-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .guide-card {
+            background: #fffcf9;
+            max-width: 400px;
+            width: 100%;
+            border-radius: 28px;
+            padding: 22px 20px;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.2);
+            border: 1px solid #e5d6cb;
+        }
+        .guide-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: #4f3628;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .guide-steps {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #3a2c22;
+        }
+        .guide-steps p {
+            margin: 8px 0;
+        }
+        .close-guide {
+            margin-top: 18px;
+            background: #b28b6f;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            width: 100%;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="org-name">伯乐艺术</div>
+    <div class="header">
+        <h1>🎻琴房排课</h1>
+        <span class="badge">阳台 · 跨时段</span>
+    </div>
+    <div class="subtitle">周二2:00 · 周四/日全天 · 12/13点休 · 满员自动阳台</div>
+
+    <!-- 预览区（置顶） -->
+    <div class="preview-section">
+        <div class="preview-header">
+            <span class="preview-title">📋 今日排表 · <span id="previewDayLabel">周三</span></span>
+            <div class="preview-actions">
+                <button class="icon-btn" id="guideBtn" title="操作说明">📘说明</button>
+                <button class="icon-btn" id="resetPreviewBtn" title="重置预览">🔄重置</button>
+                <button class="export-btn" id="exportBtn">📤一键复制</button>
+            </div>
+        </div>
+        <div class="entry-list" id="entryListContainer">
+            <div style="padding: 14px; text-align: center; color: #b7a395;">✨ 暂无预约</div>
+        </div>
+        <div class="edit-hint">👇 点击下方文字可直接编辑 (修改后导出即用)</div>
+        <div class="schedule-grid" id="exportPreview" contenteditable="true">暂无排课</div>
+    </div>
+
+    <!-- 星期 + 模式 -->
+    <div class="card">
+        <div class="week-row" id="daySelector"></div>
+        <div class="mode-row">
+            <button class="mode-btn active-mode" data-mode="half">🌙 半天</button>
+            <button class="mode-btn" data-mode="full">☀️ 全天</button>
+        </div>
+        <div class="info-tip">
+            <span id="specialHint">周三 · 半天 · 14:30起</span>
+            <span id="timeRangeDisplay">⏰ 14:30-19:30</span>
+        </div>
+    </div>
+
+    <!-- 添加预约 -->
+    <div class="card">
+        <div class="card-header"><h3>➕ 添加预约</h3></div>
+        <div class="form-group">
+            <div class="input-row">
+                <div class="input-wrapper">
+                    <input type="text" id="studentName" placeholder="孩子姓名" autocomplete="off" enterkeyhint="done">
+                    <button class="clear-input" id="clearNameBtn" aria-label="清空姓名">✕</button>
+                </div>
+                <select id="timeSlotSelect"></select>
+            </div>
+            <div class="input-row">
+                <select id="durationSelect">
+                    <option value="1">1小时</option>
+                    <option value="2">2小时</option>
+                    <option value="3">3小时</option>
+                </select>
+            </div>
+            <div class="type-group">
+                <label><input type="radio" name="appType" value="practice" checked> 🎻 练琴</label>
+                <label><input type="radio" name="appType" value="occupy"> 📌 占位上课</label>
+            </div>
+            <div class="action-buttons">
+                <button class="btn" id="addBtn">确认添加</button>
+                <button class="btn btn-outline" id="clearDayBtn">清空当日</button>
+            </div>
+            <div class="message" id="addMessage"></div>
+        </div>
+    </div>
+    <div class="footer-note">✅ 跨时段自动续写 · 可编辑预览 · 点×删单项</div>
+</div>
+
+<!-- Toast & 说明弹窗 -->
+<div id="toast">提示</div>
+<div class="guide-overlay" id="guideOverlay">
+    <div class="guide-card">
+        <h3>📘 操作指南</h3>
+        <div class="guide-steps">
+            <p>① <strong>选星期</strong>：默认明天，可切换。<br>② <strong>半天/全天</strong>：调整时段范围。<br>③ <strong>添加预约</strong>：填姓名、选开始时间、时长、类型。普通教室满自动用阳台。<br>④ <strong>跨时段</strong>：选择时长自动续写连续时段。<br>⑤ <strong>删除</strong>：点条目右侧✕删单项；清空当日用下方按钮。<br>⑥ <strong>预览编辑</strong>：点击下方文本直接修改，重置恢复标准格式。<br>⑦ <strong>导出</strong>：一键复制到剪贴板，发微信群。</p>
+            <p style="color:#7b5e4a;">✨ 提示：6:30后增开阳台；占位合并置底。</p>
+        </div>
+        <button class="close-guide" id="closeGuideBtn">知道了</button>
+    </div>
+</div>
+
+<script>
+    (function(){
+        "use strict";
+
+        const DAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+        const DEFAULT_RULES = {
+           周二: { start: '14:00', end: '19:00', morning: false },
+           周四: { start: '09:00', end: '19:30', morning: true, morningSlots: ['09:00','10:00'] },
+           周六: { start: '14:30', end: '19:30', morning: false },
+           周日: { start: '09:00', end: '19:30', morning: true, morningSlots: ['09:00','10:00'] }
+        };
+
+        function getRoomCapacity(timeStr) {
+            const [h,m] = timeStr.split(':').map(Number);
+            const hasBalcony = (h > 18) || (h === 18 && m >= 30);
+            return { normal: 4, balcony: hasBalcony ? 1 : 0 };
+        }
+        function isForbiddenTime(timeStr) {
+            return timeStr === '12:00' || timeStr === '13:00';
+        }
+
+        // 获取明天的星期 (中文)
+        function getTomorrowDay() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+            const dayIndex = tomorrow.getDay(); // 0周日 ~ 6周六
+            const map = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+            return map[dayIndex];
+        }
+
+        let currentMode = 'half';
+        let currentDay = getTomorrowDay();   // 默认明天
+        let bookings = {};
+        DAYS.forEach(d => bookings[d] = {});
+
+        function generateSlotsForDayMode(day, mode) {
+            let cfg;
+            if (mode === 'full') {
+                cfg = { start: '09:00', end: '19:30', morning: true, morningSlots: ['09:00','10:00'] };
+            } else {
+                const start = (day === '周二') ? '14:00' : '14:30';
+                cfg = { start, end: '19:30', morning: false };
+            }
+            const slots = [];
+            if (cfg.morning && cfg.morningSlots) {
+                cfg.morningSlots.forEach(t => { if (!isForbiddenTime(t)) slots.push(t); });
+            }
+            const parseTime = t => { const [h,m]=t.split(':').map(Number); return h*60+m; };
+            let cur = parseTime(cfg.start);
+            const endMin = parseTime(cfg.end);
+            while (cur <= endMin) {
+                const h = Math.floor(cur/60), m = cur%60;
+                const timeStr = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}`;
+                if (!isForbiddenTime(timeStr)) slots.push(timeStr);
+                cur += 60;
+            }
+            return [...new Set(slots)].sort((a,b)=> parseTime(a)-parseTime(b));
+        }
+
+        function getCurrentSlots() { return generateSlotsForDayMode(currentDay, currentMode); }
+
+        // DOM
+        const daySelectorDiv = document.getElementById('daySelector');
+        const timeSlotSelect = document.getElementById('timeSlotSelect');
+        const studentNameInput = document.getElementById('studentName');
+        const clearNameBtn = document.getElementById('clearNameBtn');
+        const durationSelect = document.getElementById('durationSelect');
+        const addBtn = document.getElementById('addBtn');
+        const clearDayBtn = document.getElementById('clearDayBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const exportPreviewDiv = document.getElementById('exportPreview');
+        const entryListContainer = document.getElementById('entryListContainer');
+        const addMessage = document.getElementById('addMessage');
+        const specialHint = document.getElementById('specialHint');
+        const timeRangeDisplay = document.getElementById('timeRangeDisplay');
+        const previewDayLabel = document.getElementById('previewDayLabel');
+        const resetPreviewBtn = document.getElementById('resetPreviewBtn');
+        const guideBtn = document.getElementById('guideBtn');
+        const guideOverlay = document.getElementById('guideOverlay');
+        const closeGuideBtn = document.getElementById('closeGuideBtn');
+        const toast = document.getElementById('toast');
+
+        function showToast(msg) {
+            toast.textContent = msg || '操作完成';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 1800);
+        }
+
+        function refreshTimeSelect() {
+            const slots = getCurrentSlots();
+            timeSlotSelect.innerHTML = '';
+            slots.forEach(s => { const opt = document.createElement('option'); opt.value = s; opt.textContent = s; timeSlotSelect.appendChild(opt); });
+            if (slots.length) timeSlotSelect.value = slots[0];
+            updateHintAndLabel();
+        }
+
+        function updateHintAndLabel() {
+            const slots = getCurrentSlots();
+            const modeText = currentMode === 'full' ? '全天' : '半天';
+            specialHint.textContent = `${currentDay} · ${modeText}`;
+            if (slots.length) timeRangeDisplay.textContent = `⏰ ${slots[0]}-${slots[slots.length-1]}`;
+            previewDayLabel.textContent = currentDay;
+        }
+
+        function renderDayButtons() {
+            daySelectorDiv.innerHTML = '';
+            DAYS.forEach(day => {
+                const btn = document.createElement('button');
+                btn.textContent = day;
+                btn.className = `day-btn ${day === currentDay ? 'active' : ''}`;
+                btn.addEventListener('click', () => {
+                    currentDay = day;
+                    renderDayButtons();
+                    refreshTimeSelect();
+                    renderAll();
+                });
+                daySelectorDiv.appendChild(btn);
+            });
+        }
+
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mode = btn.dataset.mode;
+                currentMode = mode;
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active-mode'));
+                btn.classList.add('active-mode');
+                refreshTimeSelect();
+                renderAll();
+            });
+        });
+
+        function getBookings(day, time) {
+            if (!bookings[day]) bookings[day] = {};
+            if (!bookings[day][time]) bookings[day][time] = [];
+            return bookings[day][time];
+        }
+
+        function addBookingWithAuto(day, startTime, duration, student, type) {
+            const slots = getCurrentSlots();
+            const startIdx = slots.indexOf(startTime);
+            if (startIdx === -1) return { success: false, msg: '时段不存在' };
+            const targetTimes = [];
+            for (let i=0; i<duration; i++) if (startIdx+i < slots.length) targetTimes.push(slots[startIdx+i]);
+            if (targetTimes.length < duration) return { success: false, msg: '跨时段超出范围' };
+
+            const plan = [];
+            for (let time of targetTimes) {
+                const cap = getRoomCapacity(time);
+                const existing = getBookings(day, time);
+                const normalUsed = existing.filter(b => !b.isBalcony).length;
+                if (type === 'practice') {
+                    if (normalUsed < cap.normal) plan.push({ time, isBalcony: false });
+                    else if (cap.balcony > 0) {
+                        const balconyUsed = existing.filter(b => b.isBalcony).length;
+                        if (balconyUsed < cap.balcony) plan.push({ time, isBalcony: true });
+                        else return { success: false, msg: `${time} 教室&阳台满` };
+                    } else return { success: false, msg: `${time} 教室满，无阳台` };
+                } else {
+                    if (normalUsed < cap.normal) plan.push({ time, isBalcony: false });
+                    else return { success: false, msg: `${time} 教室满` };
+                }
+            }
+            for (let p of plan) getBookings(day, p.time).push({ student, type, isBalcony: p.isBalcony });
+            return { success: true, msg: `✅ ${student} ${duration}小时` };
+        }
+
+        function deleteBooking(day, time, index) {
+            if (bookings[day]?.[time]) {
+                bookings[day][time].splice(index, 1);
+                if (bookings[day][time].length===0) delete bookings[day][time];
+                renderAll();
+                showToast(`已删除 ${time} 的预约`);
+            }
+        }
+
+        function clearCurrentDay() {
+            if (confirm(`清空 ${currentDay} 所有预约？`)) {
+                bookings[currentDay] = {};
+                renderAll();
+                addMessage.textContent = `🧹 已清空`;
+                showToast(`已清空${currentDay}排课`);
+            }
+        }
+
+        function renderEntryList() {
+            const dayBook = bookings[currentDay] || {};
+            const times = Object.keys(dayBook).sort((a,b)=> {
+                const pa = a.split(':').map(Number), pb = b.split(':').map(Number);
+                return (pa[0]*60+pa[1]) - (pb[0]*60+pb[1]);
+            });
+            let html = '';
+            if (times.length === 0) {
+                html = '<div style="padding: 14px; text-align: center; color: #b7a395;">✨ 暂无预约</div>';
+            } else {
+                times.forEach(time => {
+                    dayBook[time].forEach((b, idx) => {
+                        let display = b.type === 'practice' ? `${b.student} ${b.isBalcony?'🎋阳台':''}` : `- ${b.student}占一个`;
+                        html += `<div class="entry-item">
+                            <span class="entry-time">${time}</span>
+                            <span class="entry-detail">${display}</span>
+                            <button class="delete-btn" data-day="${currentDay}" data-time="${time}" data-idx="${idx}">✕</button>
+                        </div>`;
+                    });
+                });
+            }
+            entryListContainer.innerHTML = html;
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => deleteBooking(btn.dataset.day, btn.dataset.time, parseInt(btn.dataset.idx)));
+            });
+        }
+
+        function generateExportText() {
+            const slots = getCurrentSlots();
+            if (!slots.length) return `@所有人（${currentDay}）无时段`;
+            const dayBook = bookings[currentDay] || {};
+            let lines = [`@所有人（${currentDay}）练琴的同学请在时间段后面填写名字，一个时间段后只能添加一个名字，不能自己添加时间，以防教室不够用[爱心]`];
+            slots.forEach(time => {
+                const entries = dayBook[time] || [];
+                const cap = getRoomCapacity(time);
+                const practiceNormal = entries.filter(e=>e.type==='practice' && !e.isBalcony);
+                const practiceBalcony = entries.filter(e=>e.type==='practice' && e.isBalcony);
+                const occupy = entries.filter(e=>e.type==='occupy');
+                practiceNormal.forEach(p => lines.push(`${time} ${p.student}`));
+                practiceBalcony.forEach(p => lines.push(`${time} ${p.student} （阳台古筝）`));
+                const usedNormal = practiceNormal.length + occupy.length;
+                for (let i=0; i< Math.max(0, cap.normal - usedNormal); i++) lines.push(`${time}`);
+                const usedBalcony = practiceBalcony.length;
+                if (cap.balcony>0) for (let i=0; i< Math.max(0, cap.balcony - usedBalcony); i++) lines.push(`${time} 阳台空`);
+                if (occupy.length) lines.push(`- ${occupy.map(o=>`${o.student}占一个`).join('，')}`);
+            });
+            return lines.join('\n');
+        }
+
+        function renderExportPreview() {
+            exportPreviewDiv.textContent = generateExportText() || '暂无排课';
+        }
+
+        function renderAll() {
+            renderEntryList();
+            renderExportPreview();
+        }
+
+        function resetPreview() {
+            renderExportPreview();
+            showToast('🔄 已重置为标准格式');
+        }
+
+        async function handleExport() {
+            const text = exportPreviewDiv.textContent;
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('📋 排表已复制到剪贴板');
+            } catch (e) {
+                const ta = document.createElement('textarea'); ta.value = text;
+                document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('📋 已复制 (兼容方式)');
+            }
+            addMessage.textContent = '✅ 导出成功';
+            setTimeout(() => { if (addMessage.textContent === '✅ 导出成功') addMessage.textContent = ''; }, 2000);
+        }
+
+        function init() {
+            // 确保当前天有效
+            renderDayButtons();
+            refreshTimeSelect();
+            renderAll();
+
+            clearNameBtn.addEventListener('click', () => {
+                studentNameInput.value = '';
+                studentNameInput.focus();
+                showToast('姓名已清空');
+            });
+
+            addBtn.addEventListener('click', () => {
+                const student = studentNameInput.value.trim();
+                const start = timeSlotSelect.value;
+                const duration = parseInt(durationSelect.value);
+                const type = document.querySelector('input[name="appType"]:checked').value;
+                if (!student) { addMessage.textContent = '❌ 请输入姓名'; return; }
+                const res = addBookingWithAuto(currentDay, start, duration, student, type);
+                addMessage.textContent = res.msg;
+                if (res.success) { 
+                    studentNameInput.value = ''; 
+                    renderAll(); 
+                    showToast(`已添加 ${student} (${duration}小时)`);
+                }
+            });
+
+            clearDayBtn.addEventListener('click', clearCurrentDay);
+            exportBtn.addEventListener('click', handleExport);
+            resetPreviewBtn.addEventListener('click', resetPreview);
+
+            // 说明弹窗
+            guideBtn.addEventListener('click', () => {
+                guideOverlay.classList.add('show');
+            });
+            closeGuideBtn.addEventListener('click', () => {
+                guideOverlay.classList.remove('show');
+            });
+            guideOverlay.addEventListener('click', (e) => {
+                if (e.target === guideOverlay) guideOverlay.classList.remove('show');
+            });
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>
